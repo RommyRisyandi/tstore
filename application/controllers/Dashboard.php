@@ -11,6 +11,7 @@ class Dashboard extends CI_Controller {
 		$this->load->model('header_transaksi_model');
 		$this->load->model('transaksi_model');
 		$this->load->model('rekening_model');
+		$this->load->model('konfigurasi_model');
 		// Halaman ini diproteksi dengan Simple_pelanggan => Check Login
 		$this->simple_pelanggan->cek_login();
 	}
@@ -21,9 +22,11 @@ class Dashboard extends CI_Controller {
 		// Ambil data login id_pelanggan dari SESSION
 		$id_pelanggan = $this->session->userdata('id_pelanggan');
 		$header_transaksi = $this->header_transaksi_model->pelanggan($id_pelanggan);
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 		$data = array(	'title'		=> 'Halaman Dashboard Pelanggan',
 						'header_transaksi' 	=> $header_transaksi,
+						'nav_produk' => $nav_produk,
 						'isi'		=> 'dashboard/list'
 					 );
 		$this->load->view('layout/wrapper', $data, FALSE);
@@ -35,10 +38,12 @@ class Dashboard extends CI_Controller {
 		// Ambil data login id_pelanggan dari SESSION
 		$id_pelanggan = $this->session->userdata('id_pelanggan');
 		$header_transaksi = $this->header_transaksi_model->pelanggan($id_pelanggan);
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 
 		$data = array(	'title'				=> 'Riwayat Belanja',
 						'header_transaksi' 	=> $header_transaksi,
+						'nav_produk' => $nav_produk,
 						'isi'				=> 'dashboard/belanja'
 					 );
 		$this->load->view('layout/wrapper', $data, FALSE);
@@ -52,6 +57,7 @@ class Dashboard extends CI_Controller {
 		$id_pelanggan 		= $this->session->userdata('id_pelanggan');
 		$header_transaksi 	= $this->header_transaksi_model->kode_transaksi($kode_transaksi);
 		$transaksi 	= $this->transaksi_model->kode_transaksi($kode_transaksi);
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 		// Pastikan bahwa pelanggan hanya mengakses data transaksinya
 		if($header_transaksi->id_pelanggan != $id_pelanggan) {
@@ -62,6 +68,7 @@ class Dashboard extends CI_Controller {
 		$data = array(	'title'				=> 'Riwayat Belanja',
 						'header_transaksi' 	=> $header_transaksi,
 						'transaksi'			=> $transaksi,
+						'nav_produk' => $nav_produk,
 						'isi'				=> 'dashboard/detail'
 					 );
 		$this->load->view('layout/wrapper', $data, FALSE);
@@ -73,6 +80,7 @@ class Dashboard extends CI_Controller {
 		// Ambil data login id_pelanggan dari SESSION
 		$id_pelanggan 		= $this->session->userdata('id_pelanggan');
 		$pelanggan 			= $this->pelanggan_model->detail($id_pelanggan);
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 		// Validasi Input
 		$valid = $this->form_validation;
@@ -86,12 +94,19 @@ class Dashboard extends CI_Controller {
 		$valid->set_rules('telepon', 'Nomor Telepon', 'required',
 					array('required' => '%s harus diisi'));
 
+		$valid->set_rules('password_lama', 'Password Lama', 'required',
+					array('required' => '%s harus diisi'));
+
+		$valid->set_rules('password', 'Password Baru', 'min_length[6]',
+					array('min_length' => '%s minimal 6 karakter'));
+
 		if($valid->run()===FALSE) {
 			// End Validasi
 
 
 		$data = array(	'title'				=> 'Profil Saya',
 						'pelanggan'			=> $pelanggan,
+						'nav_produk' => $nav_produk,
 						'isi'				=> 'dashboard/profil'
 					 );
 		$this->load->view('layout/wrapper', $data, FALSE);
@@ -99,16 +114,23 @@ class Dashboard extends CI_Controller {
 		// Masuk database
 	}else{
 		$i = $this->input;
-		// Jika password lebih lebih dari 6 karakter, maka password diganti
+
+		// Verifikasi password lama sebelum mengganti password
+		if(!password_verify($i->post('password_lama'), $pelanggan->password)) {
+			$this->session->set_flashdata('warning', 'Password lama salah');
+			redirect(base_url('dashboard/profil'),'refresh');
+		}
+
+		// Jika password baru lebih dari 6 karakter, maka password diganti
 		if(strlen($i->post('password')) > 6) {
 		$data = array('id_pelanggan'		=> $id_pelanggan,
 					  'nama_pelanggan' 		=> $i->post('nama_pelanggan'),
-					  'password' 			=> SHA1($i->post('password')),
+					  'password' 			=> password_hash($i->post('password'), PASSWORD_DEFAULT),
 					  'telepon' 			=> $i->post('telepon'),
 					  'alamat' 				=> $i->post('alamat'),
 					);
 		}else{
-			// Jika password kurang dari 6 maka passowrd tidak diganti
+			// Jika password baru kurang dari 6 maka password tidak diganti
 			$data = array('id_pelanggan'		=> $id_pelanggan,
 					  'nama_pelanggan' 		=> $i->post('nama_pelanggan'),
 					  'telepon' 			=> $i->post('telepon'),
@@ -128,6 +150,7 @@ class Dashboard extends CI_Controller {
 	{
 		$header_transaksi = $this->header_transaksi_model->kode_transaksi($kode_transaksi);
 		$rekening 		  = $this->rekening_model->listing();
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 		// Validasi Input
 		$valid = $this->form_validation;
@@ -151,42 +174,19 @@ class Dashboard extends CI_Controller {
 			// Check jika gambar diganti
 			if(!empty($_FILES['bukti_bayar']['name'])) {
 
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('bukti_bayar')){
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('bukti_bayar', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title'				=> 'Konfirmasi Pembayaran',
 					   'header_transaksi' 	=> $header_transaksi,
 					   'rekening'			=> $rekening,
-					   'error'		=> $this->upload->display_errors(),
+					   'nav_produk' => $nav_produk,
+					   'error'		=> $upload['error'],
 					   'isi'				=> 'dashboard/konfirmasi');
 		$this->load->view('layout/wrapper', $data, FALSE);
 
 		// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 		
@@ -195,11 +195,11 @@ class Dashboard extends CI_Controller {
 					  'jumlah_bayar' 			=> $i->post('jumlah_bayar'),
 					  'rekening_pembayaran' 	=> $i->post('rekening_pembayaran'),
 					  'rekening_pelanggan' 		=> $i->post('rekening_pelanggan'),
-					  'bukti_bayar' 			=> $upload_gambar['upload_data']['file_name'],
+					  'bukti_bayar' 			=> $file_name,
 					  'id_rekening' 			=> $i->post('id_rekening'),
 					  'tanggal_bayar' 			=> $i->post('tanggal_bayar'),
 					  'nama_bank' 				=> $i->post('nama_bank')
-  					  );
+   					  );
 
 		$this->header_transaksi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Konfirmasi Pembayaran Berhasil');
@@ -217,7 +217,7 @@ class Dashboard extends CI_Controller {
 					  'id_rekening' 			=> $i->post('id_rekening'),
 					  'tanggal_bayar' 			=> $i->post('tanggal_bayar'),
 					  'nama_bank' 				=> $i->post('nama_bank')
-  					  );
+   					  );
 
 		$this->header_transaksi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Konfirmasi Pembayaran Berhasil');
@@ -228,6 +228,7 @@ class Dashboard extends CI_Controller {
 		$data = array( 'title'					=> 'Konfirmasi Pembayaran',
 					   'header_transaksi' 	=> $header_transaksi,
 					   'rekening'			=> $rekening,
+					   'nav_produk' => $nav_produk,
 					   'isi'				=> 'dashboard/konfirmasi');
 		$this->load->view('layout/wrapper', $data, FALSE);
 	}

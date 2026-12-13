@@ -8,6 +8,7 @@ class Masuk extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->model('pelanggan_model');
+		$this->load->model('konfigurasi_model');
 	}
 
 	// Login pelanggan
@@ -29,10 +30,12 @@ class Masuk extends CI_Controller {
 		}
 
 		// End Validasi
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 
 		$data = array(	'title'		=> 'Login Pelanggan',
+						'nav_produk' => $nav_produk,
 						'isi'		=> 'masuk/list'
-		);
+				);
 		$this->load->view('layout/wrapper', $data, FALSE);
 	}
 

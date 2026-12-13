@@ -1,7 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Home extends CI_Controller {
+class Home extends MY_Controller {
+
+	protected $akses_diizinkan = array('Admin');
 
 	//load model
 	public function __construct()
@@ -9,7 +11,7 @@ class Home extends CI_Controller {
 		parent::__construct();
 		$this->load->model('user_model');
 	// Authentication Halaman
-		$this->simple_login->cek_login();
+		$this->cek_admin();
 	}
 
 	//Data user
@@ -36,7 +38,7 @@ class Home extends CI_Controller {
 					array('required' 	=> '%s harus diisi',
 						  'valid_email' => '%s tidak valid'));
 
-		$valid->set_rules('username', 'Username', 'required|min_length[6]|max_length[32]|is_unique[user_admin.username]',
+		$valid->set_rules('username', 'Username', 'required|min_length[6]|max_length[32]|is_unique[users.username]',
 					array('required' 	=> '%s harus diisi',
 						  'min_length' 	=> '%s minimal 6 karakter',
 						  'max_length' 	=> '%s maksimal 32 karakter',
@@ -57,7 +59,7 @@ class Home extends CI_Controller {
 		$data = array('nama' 		=> $i->post('nama'),
 					  'email' 		=> $i->post('email'),
 					  'username' 	=> $i->post('username'),
-					  'password' 	=> SHA1($i->post('password')),
+					  'password' 	=> password_hash($i->post('password'), PASSWORD_DEFAULT),
 					  'akses_level' => $i->post('akses_level'));
 
 		$this->user_model->tambah($data);
@@ -98,7 +100,7 @@ class Home extends CI_Controller {
 					  'nama' 		=> $i->post('nama'),
 					  'email' 		=> $i->post('email'),
 					  'username' 	=> $i->post('username'),
-					  'password' 	=> SHA1($i->post('password')),
+					  'password' 	=> password_hash($i->post('password'), PASSWORD_DEFAULT),
 					  'akses_level' => $i->post('akses_level'));
 
 		$this->user_model->edit($data);

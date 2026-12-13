@@ -8,6 +8,7 @@ class Registrasi extends CI_Controller {
 	{
 		parent::__construct();
 		$this->load->model('pelanggan_model');
+		$this->load->model('konfigurasi_model');
 	}
 
 	// Halaman registrasi
@@ -30,7 +31,10 @@ class Registrasi extends CI_Controller {
 		if($valid->run()===FALSE) {
 			// End Validasi
 
+		$nav_produk = $this->konfigurasi_model->nav_produk();
+
 		$data = array( 'title'		=> 'Registrasi Pelanggan',
+					   'nav_produk' => $nav_produk,
 					   'isi'		=> 'registrasi/list'
 					 );
 		$this->load->view('layout/wrapper', $data, FALSE);
@@ -40,7 +44,7 @@ class Registrasi extends CI_Controller {
 		$data = array('status_pelanggan'	=> 'Pending',
 					  'nama_pelanggan' 		=> $i->post('nama_pelanggan'),
 					  'email' 				=> $i->post('email'),
-					  'password' 			=> SHA1($i->post('password')),
+					  'password' 			=> password_hash($i->post('password'), PASSWORD_DEFAULT),
 					  'telepon' 			=> $i->post('telepon'),
 					  'alamat' 				=> $i->post('alamat'),
 					  'tanggal_daftar' 		=> date('Y-m-d H:i:s')
@@ -59,7 +63,9 @@ class Registrasi extends CI_Controller {
 
 	public function sukses()
 	{
+		$nav_produk = $this->konfigurasi_model->nav_produk();
 		$data = array( 'title'	=> 'Registrasi berhasil',
+					   'nav_produk' => $nav_produk,
 					   'isi'	=> 'registrasi/sukses'
 					);
 		$this->load->view('layout/wrapper', $data, FALSE);

@@ -1363,8 +1363,69 @@ li.sale-noti > a {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center center;
+  position: relative;
 }
 
+/* Dark gradient overlay – lebih gelap di area teks (tengah-bawah) */
+.item-slick1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.30) 0%,
+    rgba(0, 0, 0, 0.55) 60%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+  z-index: 1;
+}
+
+.item-slick1 > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Typography slider – teks putih, bold, shadow halus untuk kontras maksimal */
+.caption1-slide1 {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  letter-spacing: 2px;
+}
+
+.caption2-slide1 {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+  letter-spacing: 3px;
+}
+
+/* Jarak antara subtitle dan judul utama */
+.wrap-content-slide1 .m-b-15 {
+  margin-bottom: 15px !important;
+}
+.wrap-content-slide1 .m-b-37 {
+  margin-bottom: 30px !important;
+}
+
+/* Tombol CTA – solid background, kontras, hover halus */
+.wrap-btn-slide1 .bgwhite {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  font-weight: 700 !important;
+  border-radius: 23px !important;
+  transition: all 0.4s ease !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.wrap-btn-slide1 .bgwhite:hover {
+  background-color: #e65540 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Navigasi panah slider */
 .arrow-slick1 {
   display: -webkit-box;
   display: -webkit-flex;
@@ -1373,13 +1434,15 @@ li.sale-noti > a {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 18px;
-  color: white;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  color: #ffffff;
   position: absolute;
-  background-color: black;
+  background-color: rgba(0, 0, 0, 0.5);
   opacity: 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-sizing: border-box;
   
   top: 50%;
   -webkit-transform: translateY(-50%);
@@ -1394,42 +1457,57 @@ li.sale-noti > a {
   -o-transition: all 0.4s;
   -moz-transition: all 0.4s;
   transition: all 0.4s;
+  cursor: pointer;
 }
 
 .wrap-slick1:hover .arrow-slick1 {
-  opacity: 0.5;
+  opacity: 1;
 }
 
 .arrow-slick1:hover {
   background-color: #e65540;
+  border-color: #e65540;
+  color: #ffffff;
 }
 
 .next-slick1 {
-  right: 50px;
+  right: 30px;
   left: auto;
 }
 
 .prev-slick1 {
-  left: 50px;
+  left: 30px;
   right: auto;
 }
 
 @media (max-width: 576px) {
   .next-slick1 {
-    right: 15px;
+    right: 12px;
   }
 
   .prev-slick1 {
-    left: 15px;
+    left: 12px;
   }
 }
 
 /*[ Caption ]
 -----------------------------------------------------------
 */
+@media (max-width: 1200px) {
+  .wrap-content-slide1 {
+    padding-top: 120px !important;
+    padding-bottom: 140px !important;
+  }
+}
+
 @media (max-width: 992px) {
   .wrap-content-slide1 .xl-text2 {
     font-size: 60px;
+  }
+
+  .wrap-content-slide1 {
+    padding-top: 110px !important;
+    padding-bottom: 130px !important;
   }
 }
 
@@ -1437,12 +1515,19 @@ li.sale-noti > a {
   .wrap-content-slide1 .xl-text3,
   .wrap-content-slide1 .xl-text2,
   .wrap-content-slide1 .xl-text1 {
-    font-size: 50px;
+    font-size: 42px;
   }
 
   .wrap-content-slide1 .m-text27,
   .wrap-content-slide1 .m-text1 {
     font-size: 16px;
+  }
+
+  .wrap-content-slide1 {
+    padding-top: 100px !important;
+    padding-bottom: 120px !important;
+    padding-left: 25px !important;
+    padding-right: 25px !important;
   }
 
   .item-slick1 {
@@ -1454,12 +1539,19 @@ li.sale-noti > a {
   .wrap-content-slide1 .xl-text3,
   .wrap-content-slide1 .xl-text2,
   .wrap-content-slide1 .xl-text1 {
-    font-size: 40px;
+    font-size: 32px;
   }
 
   .wrap-content-slide1 .m-text27,
   .wrap-content-slide1 .m-text1 {
-    font-size: 16px;
+    font-size: 15px;
+  }
+
+  .wrap-content-slide1 {
+    padding-top: 90px !important;
+    padding-bottom: 100px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
   }
 
   .item-slick1 {
@@ -2344,6 +2436,164 @@ input.num-product::-webkit-outer-spin-button,
 input.num-product::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0; 
+}
+
+/* ============================================================
+   CUSTOM: Review / Ulasan Produk Star Rating
+   ============================================================ */
+.rating-box {
+    background: linear-gradient(135deg, #fffdf5 0%, #fff8e6 100%);
+    border: 1px solid #ffe9b0;
+    border-radius: 14px;
+    padding: 18px 16px 14px;
+    text-align: center;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.rating-box:hover {
+    box-shadow: 0 8px 24px rgba(255, 193, 7, 0.18);
+}
+
+.rating-stars {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 2.4rem;
+    line-height: 1;
+}
+
+.rating-stars input[type="radio"] {
+    display: none;
+}
+
+.rating-stars label {
+    cursor: pointer;
+    color: #e3e0d8;
+    transition: color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-block;
+    padding: 2px;
+    will-change: transform;
+}
+
+.rating-stars label i {
+    transition: color 0.2s ease;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.rating-stars label:hover,
+.rating-stars label:hover ~ label {
+    transform: scale(1.18) rotate(-6deg);
+}
+
+.rating-stars input[type="radio"]:checked ~ label i,
+.rating-stars label:hover i,
+.rating-stars label:hover ~ label i {
+    color: #ffc107;
+}
+
+.rating-stars input[type="radio"]:checked ~ label {
+    animation: star-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rating-stars input[type="radio"]:checked ~ label i {
+    text-shadow: 0 0 10px rgba(255, 193, 7, 0.65);
+}
+
+.rating-hint {
+    min-height: 20px;
+    margin-top: 4px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    transition: color 0.2s ease;
+}
+
+@keyframes star-pop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.35) rotate(-8deg); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rating-stars label,
+    .rating-stars input[type="radio"]:checked ~ label {
+        animation: none;
+        transition: color 0.2s ease;
+    }
+    .rating-stars label:hover,
+    .rating-stars label:hover ~ label {
+        transform: none;
+    }
+}
+
+/*[ Produk List Contrast - view/user/produk.php ]
+-----------------------------------------------------------
+*/
+.block2-img {
+  position: relative;
+  overflow: hidden;
+}
+.block2-img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%);
+  opacity: 0;
+  z-index: 1;
+  transition: all 0.4s ease;
+}
+.block2-img:hover::before {
+  opacity: 1;
+}
+.block2-img img {
+  transition: transform 0.4s ease;
+}
+.block2-img:hover img {
+  transform: scale(1.03);
+}
+.block2-name.s-text3,
+.block2-price.m-text6 {
+  color: #000 !important;
+  text-shadow: 0 1px 4px rgba(255,255,255,0.85);
+}
+.block2-name.s-text3 {
+  font-weight: 700 !important;
+}
+
+/*[ Kategori Banner Contrast - view/user/kategori.php ]
+-----------------------------------------------------------
+*/
+.block1 {
+  position: relative;
+  overflow: hidden;
+}
+.block1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.65) 100%);
+  z-index: 1;
+  transition: all 0.4s ease;
+}
+.block1:hover::before {
+  background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.8) 100%);
+}
+.block1 img {
+  z-index: 0;
+  transition: transform 0.4s ease;
+}
+.block1:hover img {
+  transform: scale(1.05);
+}
+.block1-wrapbtn {
+  position: relative;
+  z-index: 2;
+}
+.block1-wrapbtn .m-text2 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+  font-weight: 700 !important;
 }
 
 

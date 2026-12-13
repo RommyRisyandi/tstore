@@ -3,7 +3,7 @@
 if($this->session->flashdata('sukses')) {
   echo '<p class="alert alert-success">';
   echo $this->session->flashdata('sukses');
-  echo '</div>';
+  echo '</p>';
  }
  ?>
 

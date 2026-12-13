@@ -1,55 +1,55 @@
-<header class="main-header">
-    <!-- Logo -->
-    <a href="<?php echo base_url('admin/dashboard'); ?>" class="logo">
-      <!-- mini logo for sidebar mini 50x50 pixels -->
-      <span class="logo-mini"><b>T</b>SS</span>
-      <!-- logo for regular state and mobile devices -->
-      <span class="logo-lg"><b>T-Store</b> Singkawang</span>
+<!-- Main Header -->
+<header class="admin-header">
+    <div class="header-left">
+        <button class="mobile-menu-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <a href="<?php echo base_url('admin/dashboard'); ?>" class="admin-logo">
+            <?php if(!empty($site) && !empty($site->icon)): ?><img class="admin-logo-img" src="<?php echo base_url('assets/upload/images/'.$site->icon); ?>" alt="T-Store"> <?php else: ?><i class="fas fa-store"></i> <?php endif; ?><span>T-Store Admin</span>
+        </a>
+        <div class="header-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Cari data..." id="adminSearch">
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="user-profile" onclick="toggleUserMenu()">
+            <div class="user-avatar">
+                <?php echo strtoupper(substr($this->session->userdata('nama'), 0, 1)); ?>
+            </div>
+            <div class="user-info">
+                <div class="user-name"><?php echo $this->session->userdata('nama'); ?></div>
+                <div class="user-role"><?php echo $this->session->userdata('akses_level'); ?></div>
+            </div>
+            <i class="fas fa-chevron-down" style="font-size: 0.6rem; margin-left: 0.5rem;"></i>
+        </div>
+        <a href="<?php echo base_url('login/logout'); ?>" class="btn btn-danger btn-sm" style="padding: 0.5rem 1rem;">
+            <i class="fas fa-sign-out-alt"></i> Keluar
+        </a>
+    </div>
+</header>
+
+<!-- User Dropdown Menu -->
+<div id="userMenu" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 0.5rem; min-width: 200px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--border-radius); box-shadow: var(--shadow-lg); z-index: 1000; padding: 0.5rem 0;">
+    <a href="<?php echo base_url('admin/dashboard'); ?>" style="display: block; padding: 0.75rem 1.25rem; color: var(--gray-700); font-size: 0.875rem; transition: var(--transition);">
+        <i class="fas fa-tachometer-alt" style="margin-right: 0.5rem; color: var(--primary);"></i> Dashboard
     </a>
-    <!-- Header Navbar: style can be found in header.less -->
-    <nav class="navbar navbar-static-top">
-      <!-- Sidebar toggle button-->
-      <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </a>
+    <a href="#" style="display: block; padding: 0.75rem 1.25rem; color: var(--gray-700); font-size: 0.875rem; transition: var(--transition); border-top: 1px solid var(--gray-200);">
+        <i class="fas fa-user" style="margin-right: 0.5rem; color: var(--primary);"></i> Profil Saya
+    </a>
+    <a href="<?php echo base_url('login/logout'); ?>" style="display: block; padding: 0.75rem 1.25rem; color: var(--danger); font-size: 0.875rem; transition: var(--transition); border-top: 1px solid var(--gray-200);">
+        <i class="fas fa-sign-out-alt" style="margin-right: 0.5rem;"></i> Keluar
+    </a>
+</div>
 
-      <div class="navbar-custom-menu">
-        <ul class="nav navbar-nav">
-          
-          <!-- User Account: style can be found in dropdown.less -->
-          <li class="dropdown user user-menu">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="../../dist/img/user2-160x160.jpg" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $this->session->userdata('nama'); ?></span>
-            </a>
-            <ul class="dropdown-menu">
-              <!-- User image -->
-              <li class="user-header">
-                <img src="../../dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
-
-                <p>
-                  <?php echo $this->session->userdata('nama'); ?> - <?php echo $this->session->userdata('akses_level'); ?>
-                  <small><?php echo date('d M Y'); ?></small>
-                </p>
-              </li>
-              <!-- Menu Body -->
-              
-              <!-- Menu Footer-->
-              <li class="user-footer">
-                <div class="pull-left">
-                  <a href="#" class="btn btn-default btn-flat">Profile</a>
-                </div>
-                <div class="pull-right">
-                  <a href="<?php echo base_url('login/logout'); ?>" class="btn btn-default btn-flat">Sign out</a>
-                </div>
-              </li>
-            </ul>
-          </li>
-          
-        </ul>
-      </div>
-    </nav>
-  </header>
+<script>
+function toggleUserMenu() {
+    var menu = document.getElementById('userMenu');
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+window.onclick = function(event) {
+    if (!event.target.closest('.user-profile')) {
+        document.getElementById('userMenu').style.display = 'none';
+    }
+}
+</script>

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Error Upload
 if(isset($error)) {
   echo '<p class="alert alert-warning">';
@@ -104,6 +104,7 @@ echo form_open_multipart(base_url('admin/produk/edit/'.$produk->id_produk),'clas
 
   <div class="col-md-10">
     <input type="file" name="gambar" class="form-control">
+    <p class="help-block" style="color:#666; font-size:12px;">Keterangan: tipe file gif|jpg|jpeg|png, maks. 2,34 MB, dimensi maks. 2024Ã—2024 px. Direkomendasikan minimal 400Ã—400 px.</p>
   </div>
 </div>
 

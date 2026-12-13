@@ -1,21 +1,25 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Produk extends CI_Controller {
+class Produk extends MY_Controller {
 
 		//Load Database
 		public function __construct()
 		{
 			parent::__construct();
-			$this->load->model('produk_model');
-			$this->load->model('kategori_model');
-	
+		$this->load->model('produk_model');
+		$this->load->model('kategori_model');
+		$this->load->model('konfigurasi_model');
+		$this->load->model('wishlist_model');
+		$this->load->model('review_model');
+		$this->load->model('ProductDiscount_model');
 		}
 
 		//Listing data produk
 		public function index()
 		{
 			$site 				= $this->konfigurasi_model->listing();
+			$nav_produk 		= $this->konfigurasi_model->nav_produk();
 			$listing_kategori 	= $this->produk_model->listing_kategori();
 			//Ambil data total
 			$total				= $this->produk_model->total_produk();
@@ -55,6 +59,7 @@ class Produk extends CI_Controller {
 
 			$data = array(	'title'				=>	'Produk '.$site->namaweb,
 							'site'				=>	$site,
+							'nav_produk'		=>	$nav_produk,
 							'listing_kategori'	=>	$listing_kategori,
 							'produk'			=>	$produk,
 							'pagin'				=>  $this->pagination->create_links(), 
@@ -71,6 +76,7 @@ class Produk extends CI_Controller {
 			$id_kategori		= $kategori->id_kategori;
 			// Data global
 			$site 				= $this->konfigurasi_model->listing();
+			$nav_produk 		= $this->konfigurasi_model->nav_produk();
 			$listing_kategori 	= $this->produk_model->listing_kategori();
 			//Ambil data total
 			$total				= $this->produk_model->total_kategori($id_kategori);
@@ -110,6 +116,7 @@ class Produk extends CI_Controller {
 
 			$data = array(	'title'				=>	$kategori->nama_kategori,
 							'site'				=>	$site,
+							'nav_produk'		=>	$nav_produk,
 							'listing_kategori'	=>	$listing_kategori,
 							'produk'			=>	$produk,
 							'pagin'				=>  $this->pagination->create_links(), 
@@ -119,22 +126,95 @@ class Produk extends CI_Controller {
 		}
 
 		// Detail
-		public function detail($slug_produk)
+		public function detail($slug_produk = NULL)
 		{
+			if (!$slug_produk) {
+				redirect(base_url('produk'), 'refresh');
+			}
+
 			$site				= $this->konfigurasi_model->listing();
+			$nav_produk 		= $this->konfigurasi_model->nav_produk();
 			$produk 			= $this->produk_model->read($slug_produk);
+			if (!$produk) {
+				$this->session->set_flashdata('warning', 'Produk tidak ditemukan atau sudah dihapus.');
+				redirect(base_url('produk'), 'refresh');
+			}
 			$id_produk 			= $produk->id_produk;
 			$gambar				= $this->produk_model->gambar($id_produk);
 			$produk_related		= $this->produk_model->user();
+			$is_wishlist		= FALSE;
+
+			if($this->session->userdata('id_pelanggan')) {
+				$cek = $this->wishlist_model->is_exists($this->session->userdata('id_pelanggan'), $id_produk);
+				if($cek) {
+					$is_wishlist = TRUE;
+				}
+			}
+
+			$id_pelanggan = $this->session->userdata('id_pelanggan');
+			$ulasan			= $this->review_model->listing($id_produk, $id_pelanggan);
+			$rating_rata	= $this->review_model->rating_rata($id_produk);
+			$sudah_ulasan	= FALSE;
+
+			if($id_pelanggan) {
+				$cek_ulasan = $this->review_model->is_exists($id_pelanggan, $id_produk);
+				if($cek_ulasan) {
+					$sudah_ulasan = TRUE;
+				}
+			}
+
+			// Diskon aktif untuk produk
+			$active_discount = $this->ProductDiscount_model->get_active_discount($id_produk);
 
 			$data = array(	'title'				=>	$produk->nama_produk,
 							'site'				=>	$site,
+							'nav_produk'		=>	$nav_produk,
 							'produk'			=>	$produk,
 							'produk_related'	=>	$produk_related,
 							'gambar'			=>	$gambar,
+							'is_wishlist'		=>	$is_wishlist,
+							'active_discount'	=>	$active_discount,
+							'ulasan'			=>	$ulasan,
+							'rating_rata'		=>	$rating_rata,
+							'sudah_ulasan'		=>	$sudah_ulasan,
 							'isi'				=>	'produk/detail'
 						);
 			$this->load->view('layout/wrapper', $data, FALSE);
+		}
+
+		// Tambah ulasan produk
+		public function tambah_ulasan($id_produk)
+		{
+			$this->cek_pelanggan();
+
+			$id_pelanggan = $this->session->userdata('id_pelanggan');
+
+			$cek = $this->review_model->is_exists($id_pelanggan, $id_produk);
+			if($cek) {
+				$this->session->set_flashdata('warning', 'Anda sudah memberi ulasan pada produk ini');
+				redirect(base_url('produk/detail/'.$this->input->get('slug')), 'refresh');
+			}
+
+			$this->form_validation->set_rules('rating', 'Rating', 'required|numeric|greater_than[0]|less_than_equal_to[5]');
+			$this->form_validation->set_rules('ulasan', 'Ulasan', 'required');
+
+			if($this->form_validation->run()===FALSE) {
+				$this->session->set_flashdata('warning', validation_errors());
+				redirect(base_url('produk/detail/'.$this->input->get('slug')), 'refresh');
+			}
+
+			$data = array(
+				'id_produk'		=> $id_produk,
+				'id_pelanggan'	=> $id_pelanggan,
+				'rating'		=> $this->input->post('rating'),
+				'ulasan'		=> $this->input->post('ulasan'),
+				'status_review'	=> 'Pending',
+				'tanggal_review'=> date('Y-m-d H:i:s')
+			);
+
+			$this->review_model->tambah($data);
+			$this->session->set_flashdata('sukses', 'Ulasan berhasil dikirim dan menunggu persetujuan admin');
+			redirect(base_url('produk/detail/'.$this->input->get('slug')), 'refresh');
 		}
 
 }

@@ -32,7 +32,7 @@ echo form_hidden('redirect_page', str_replace('index.php/','',current_url()));
 				<img src="<?php echo base_url('assets/upload/images/'.$produk->gambar); ?>" alt="<?php echo $produk->nama_produk; ?>">
 
 				<div class="block2-overlay trans-0-4">
-					<a href="#" class="block2-btn-addwishlist hov-pointer trans-0-4">
+					<a href="#" class="block2-btn-addwishlist hov-pointer trans-0-4" data-id-produk="<?php echo $produk->id_produk; ?>">
 						<i class="icon-wishlist icon_heart_alt" aria-hidden="true"></i>
 						<i class="icon-wishlist icon_heart dis-none" aria-hidden="true"></i>
 					</a>

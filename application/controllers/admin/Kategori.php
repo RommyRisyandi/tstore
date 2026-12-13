@@ -1,7 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Kategori extends CI_Controller {
+class Kategori extends MY_Controller {
+
+	protected $akses_diizinkan = array('Admin');
 
 	//load model
 	public function __construct()
@@ -9,7 +11,7 @@ class Kategori extends CI_Controller {
 		parent::__construct();
 		$this->load->model('kategori_model');
 	// Authentication Halaman
-		$this->simple_login->cek_login();
+		$this->cek_admin();
 	}
 
 	//Data kategori

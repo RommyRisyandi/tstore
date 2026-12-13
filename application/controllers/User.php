@@ -10,22 +10,26 @@ class User extends CI_Controller {
 		$this->load->model('produk_model');
 		$this->load->model('kategori_model');
 		$this->load->model('konfigurasi_model');
+		$this->load->model('slider_model');
+		
 	}
 
-	public function index()
-	{
-		$site = $this->konfigurasi_model->listing();
-		$kategori = $this->konfigurasi_model->nav_produk();
-		$produk = $this->produk_model->user();
+		public function index()
+		{
+			$site = $this->konfigurasi_model->listing();
+			$nav_produk = $this->konfigurasi_model->nav_produk();
+			$produk = $this->produk_model->user();
+			$slider = $this->slider_model->slider();
 
-		$data = array( 'title' 		=> $site->namaweb. ' | '.$site->tagline,
-					   'keywords' 	=> $site->keywords,
-					   'deskripsi' 	=> $site->deskripsi,
-					   'site' 		=> $site,
-					   'kategori' 	=> $kategori,
-					   'produk' 	=> $produk,
-					   'isi' 		=> 'user/index'
-					);
+			$data = array( 'title' 		=> $site->namaweb. ' | '.$site->tagline,
+						   'keywords' 	=> $site->keywords,
+						   'deskripsi' 	=> $site->deskripsi,
+						   'site' 		=> $site,
+						   'slider'		=> $slider,
+						   'nav_produk' 	=> $nav_produk,
+						   'produk' 	=> $produk,
+						   'isi' 		=> 'user/index'
+						);
 
 		$this->load->view('layout/wrapper', $data, FALSE);
 	}

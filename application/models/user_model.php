@@ -33,8 +33,7 @@ public function __construct()
 	{
 		$this->db->select('*');
 		$this->db->from('users');
-		$this->db->where(array('username' => $username,
-							   'password' => SHA1($password)));
+		$this->db->where('username', $username);
 		$this->db->order_by('id_user', 'desc');
 		$query = $this->db->get();
 		return $query->row();

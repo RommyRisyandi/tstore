@@ -22,9 +22,7 @@ public function __construct()
 	{
 		$this->db->select('*');
 		$this->db->from('pelanggan');
-		$this->db->where(array(		'email'	=> $email,
-							   		'password'	=> SHA1($password)
-						));
+		$this->db->where('email', $email);
 		$this->db->order_by('id_pelanggan', 'desc');
 		$query = $this->db->get();
 		return $query->row();

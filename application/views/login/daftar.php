@@ -3,6 +3,11 @@
 	<head>
 		<meta charset="utf-8">
 		<title>Daftar Akun</title>
+		<?php if(!empty($site) && !empty($site->icon)): ?>
+		<link rel="icon" type="image/png" href="<?php echo base_url('assets/upload/images/'.$site->icon); ?>">
+		<?php else: ?>
+		<link rel="icon" type="image/png" href="<?php echo base_url('asset/images/icons/favicon.png'); ?>">
+		<?php endif; ?>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		
 		<!-- MATERIAL DESIGN ICONIC FONT -->
@@ -19,8 +24,7 @@
 				<div class="image-holder">
 					<img src="<?php echo base_url();?>/asset3/images/registration-form-1.jpg" alt="">
 				</div>
-				<form action="">
-					<?php echo form_open('user/adaftar');?>
+				<?php echo form_open('user/adaftar');?>
 					<h3>Daftar Akun</h3>
 					<div class="form-group">
 						<input type="text" placeholder="Nama Awal" class="form-control">
@@ -59,7 +63,6 @@
 						<i class="zmdi zmdi-arrow-right"></i>
 					</button>
 					<?php echo form_close(); ?>
-				</form>
 			</div>
 		</div>
 		

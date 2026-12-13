@@ -153,9 +153,33 @@
     ===========================================================*/
     $('.block2-btn-addwishlist').on('click', function(e){
         e.preventDefault();
-        $(this).addClass('block2-btn-towishlist');
-        $(this).removeClass('block2-btn-addwishlist');
-        $(this).off('click');
+        var $btn = $(this);
+        var id_produk = $btn.data('id-produk');
+
+        $.ajax({
+            url: base_url + 'wishlist/add/' + id_produk,
+            type: 'GET',
+            dataType: 'json',
+            success: function(response){
+                if(response.status === 'sukses') {
+                    $btn.addClass('block2-btn-towishlist');
+                    $btn.removeClass('block2-btn-addwishlist');
+                    $btn.off('click');
+                }
+                swal(response.message, {
+                    icon: response.status === 'sukses' ? 'success' : 'warning',
+                    button: false,
+                    timer: 1500
+                });
+            },
+            error: function(){
+                swal('Gagal menambahkan ke wishlist', {
+                    icon: 'error',
+                    button: false,
+                    timer: 1500
+                });
+            }
+        });
     });
 
     /*[ +/- num product ]
@@ -201,4 +225,51 @@
         $('.video-mo-01').css('opacity','0');
     });
 
+    /*[ Follow / Unfollow Toko ]
+    ===========================================================*/
+    $('.btn-follow-toko, .btn-unfollow-toko').on('click', function(e){
+        e.preventDefault();
+        var $btn = $(this);
+        var id_toko = $btn.data('id-toko');
+        var is_follow = $btn.hasClass('btn-follow-toko');
+        var url = base_url + 'toko/' + (is_follow ? 'follow' : 'unfollow') + '/' + id_toko;
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            dataType: 'json',
+            success: function(response){
+                swal(response.message, {
+                    icon: response.status === 'sukses' ? 'success' : 'warning',
+                    button: false,
+                    timer: 1500
+                });
+                if(response.status === 'sukses') {
+                    if(is_follow) {
+                        $btn.removeClass('btn-follow-toko btn-primary').addClass('btn-unfollow-toko btn-default').html('<i class="fa fa-check"></i> Mengikuti');
+                    } else {
+                        $btn.removeClass('btn-unfollow-toko btn-default').addClass('btn-follow-toko btn-primary').html('<i class="fa fa-plus"></i> Ikuti Toko');
+                    }
+                    // Update follower count badge
+                    var $badge = $('.badge-info').first();
+                    if($badge.length && response.count_followers !== undefined) {
+                        $badge.html('<i class="fa fa-users"></i> ' + response.count_followers + ' pengikut');
+                    }
+                    // Jika di halaman daftar following dan tombol unfollow, hilangkan baris
+                    if(!is_follow && !$badge.length) {
+                        $btn.closest('.box.box-solid').fadeOut(300, function(){
+                            $(this).remove();
+                        });
+                    }
+                }
+            },
+            error: function(){
+                swal('Gagal memproses permintaan', {
+                    icon: 'error',
+                    button: false,
+                    timer: 1500
+                });
+            }
+        });
+    });
 })(jQuery);

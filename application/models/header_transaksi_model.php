@@ -92,6 +92,20 @@ public function __construct()
 		$this->db->update('header_transaksi', $data);
 	}
 
+	// Update status pembayaran
+	public function update_status($kode_transaksi, $status_bayar, $tanggal_bayar = NULL, $jumlah_bayar = NULL)
+	{
+		$data = array('status_bayar' => $status_bayar);
+		if ($tanggal_bayar !== NULL) {
+			$data['tanggal_bayar'] = $tanggal_bayar;
+		}
+		if ($jumlah_bayar !== NULL) {
+			$data['jumlah_bayar'] = $jumlah_bayar;
+		}
+		$this->db->where('kode_transaksi', $kode_transaksi);
+		$this->db->update('header_transaksi', $data);
+	}
+
 }
 
 /* End of file header_transaksi_model.php */

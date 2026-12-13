@@ -21,7 +21,9 @@ class Login extends CI_Controller {
 	}
 
 	// End Validasi
-	$data = array( 'title' => 'Login Administrator | T-Store Singkawang');
+	$this->load->model('konfigurasi_model');
+		$site = $this->konfigurasi_model->listing();
+		$data = array( 'title' => 'Login Administrator | T-Store Singkawang', 'site' => $site);
 	$this->load->view('login/login', $data, FALSE);
 	}	
 	

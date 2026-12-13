@@ -1,9 +1,9 @@
-<?php 
+﻿<?php 
 // Notifikasi
 if($this->session->flashdata('sukses')) {
   echo '<p class="alert alert-success">';
   echo $this->session->flashdata('sukses');
-  echo '</div>';
+  echo '</p>';
  }
  ?>
  
@@ -38,6 +38,7 @@ echo form_open_multipart(base_url('admin/konfigurasi/logo'),'class="form-horizon
   <div class="col-md-8">
     <input type="file" name="logo" class="form-control"  placeholder="Upload Logo Baru"
     value="<?php echo $konfigurasi->logo;?>" required>
+    <p class="help-block" style="color:#666; font-size:12px;">Keterangan: tipe file gif|jpg|jpeg|png, maks. 2,34 MB, dimensi maks. 2024Ã—2024 px. Direkomendasikan 48Ã—48 px.</p>
     Logo lama: <br>
     <img src="<?php echo base_url('assets/upload/images/'.$konfigurasi->logo) ?>" class="img img-responsive img-thumbnail" width="200">
   </div>

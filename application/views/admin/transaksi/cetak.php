@@ -4,6 +4,11 @@
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<title><?php echo $title; ?></title>
+	<?php if(!empty($site) && !empty($site->icon)): ?>
+	<link rel="icon" type="image/png" href="<?php echo base_url('assets/upload/images/'.$site->icon); ?>">
+	<?php else: ?>
+	<link rel="icon" type="image/png" href="<?php echo base_url('asset/images/icons/favicon.png'); ?>">
+	<?php endif; ?>
 	<style type="text/css" media="print">
 		body {
 			font-family: Arial;

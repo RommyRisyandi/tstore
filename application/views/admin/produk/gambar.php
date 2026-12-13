@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Error Upload
 if(isset($error)) {
   echo '<p class="alert alert-warning">';
@@ -29,6 +29,7 @@ echo form_open_multipart(base_url('admin/produk/gambar/'.$produk->id_produk),'cl
   <div class="col-md-3">
     <input type="file" name="gambar" class="form-control"  placeholder="Gambar Produk"
     value="<?php echo set_value('gambar');?>" required>
+    <p class="help-block" style="color:#666; font-size:12px;">Keterangan: tipe file gif|jpg|jpeg|png, maks. 2,34 MB, dimensi maks. 2024Ã—2024 px. Direkomendasikan minimal 400Ã—400 px.</p>
   </div>
   <div class="col-md-5">
   	<button class="btn btn-success btn-lg" name="Submit" type="Submit"><i class="fa fa-save"></i> Simpan dan Upload Gambar</button>
@@ -43,7 +44,7 @@ echo form_open_multipart(base_url('admin/produk/gambar/'.$produk->id_produk),'cl
 if($this->session->flashdata('sukses')) {
 	echo '<p class="alert alert-success">';
 	echo $this->session->flashdata('sukses');
-	echo '</div>';
+	echo '</p>';
  }
  ?>
 <table class="table table-bordered" id="example1">
@@ -73,11 +74,18 @@ if($this->session->flashdata('sukses')) {
 			<td>
 				
 				
-				<a href="<?php echo base_url('admin/produk/delete_gambar/'.$produk->id_produk.'/'.$gambar->id_gambar) ?>" class="btn btn-danger btn-xs" onclick="return confirm('Apakah anda yakin ingin menghapus gambar ini?')"><i class="fa fa-trash-o"></i> Hapus</a>
+				<button type="button" class="btn btn-danger btn-xs" data-toggle="modal" data-target="#delete-gambar-<?php echo $gambar->id_gambar; ?>"><i class="fas fa-trash"></i> Hapus</button>
+<div class="modal fade" id="delete-gambar-<?php echo $gambar->id_gambar; ?>" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
+<div class="modal-header"><h4 class="modal-title"><i class="fas fa-trash"></i> Hapus Gambar</h4><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+<div class="modal-body"><div class="callout callout-warning"><i class="fas fa-triangle-exclamation"></i> Yakin hapus gambar ini?</div></div>
+<div class="modal-footer"><button type="button" class="btn btn-success" data-dismiss="modal"><i class="fa fa-times"></i> Tidak</button><a href="<?php echo base_url('admin/produk/delete_gambar/'.$produk->id_produk.'/'.$gambar->id_gambar) ?>" class="btn btn-danger"><i class="fas fa-trash"></i> Ya, Hapus</a></div>
+</div></div></div>
 				
 			</td>
 		</tr>
 		<?php } ?>
 	</tbody>
 </table>
+
 

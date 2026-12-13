@@ -86,6 +86,28 @@ public function __construct()
 		$this->db->update('transaksi', $data);
 	}
 
+	// Total transaksi produk milik toko (untuk admin toko)
+	public function total_by_user($id_user)
+	{
+		$this->db->select('COUNT(*) AS total');
+		$this->db->from('transaksi');
+		$this->db->join('produk', 'produk.id_produk = transaksi.id_produk', 'left');
+		$this->db->where('produk.id_user', $id_user);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
+	// Total transaksi produk milik toko (berdasarkan id_toko)
+	public function total_by_toko($id_toko)
+	{
+		$this->db->select('COUNT(*) AS total');
+		$this->db->from('transaksi');
+		$this->db->join('produk', 'produk.id_produk = transaksi.id_produk', 'left');
+		$this->db->where('produk.id_toko', $id_toko);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
 }
 
 /* End of file transaksi_model.php */

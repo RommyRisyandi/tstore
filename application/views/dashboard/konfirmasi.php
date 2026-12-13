@@ -1,4 +1,4 @@
-<!-- Content page -->
+﻿<!-- Content page -->
 <section class="bgwhite p-t-55 p-b-65">
 <div class="container">
 	<div class="row">
@@ -108,6 +108,7 @@
 						<tr>
 							<td>Upload Bukti Bayar :</td>
 							<td><input type="file" name="bukti_bayar" class="form-control" placeholder="Upload Bukti Pembayaran">
+								<p class="help-block" style="color:#666; font-size:12px;">Keterangan: tipe file gif|jpg|jpeg|png, maks. 2,34 MB, dimensi maks. 2024Ã—2024 px.</p>
 							</td>
 						</tr>
 						<tr>
@@ -142,4 +143,5 @@
 	</div>
 </div>
 </section>
+
 

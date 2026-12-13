@@ -1,7 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Transaksi extends CI_Controller {
+class Transaksi extends MY_Controller {
+
+	protected $akses_diizinkan = array('Admin');
 
 	//Load Model
 	public function __construct()
@@ -11,6 +13,7 @@ class Transaksi extends CI_Controller {
 		$this->load->model('rekening_model');
 		$this->load->model('header_transaksi_model');
 		$this->load->model('konfigurasi_model');
+		$this->cek_admin();
 	}
 
 	//load data transaksi

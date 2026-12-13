@@ -5,7 +5,11 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 <!--===============================================================================================-->
+	<?php if(!empty($site) && !empty($site->icon)): ?>
+	<link rel="icon" type="image/png" href="<?php echo base_url('assets/upload/images/'.$site->icon); ?>"/>
+	<?php else: ?>
 	<link rel="icon" type="image/png" href="<?php echo base_url();?>/asset/images/icons/favicon.png"/>
+	<?php endif; ?>
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="<?php echo base_url();?>/asset/vendor/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->

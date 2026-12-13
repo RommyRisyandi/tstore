@@ -1,4 +1,4 @@
-  <div class="x_panel">
+﻿  <div class="x_panel">
                   <div class="x_title">
                     <h2><?= $header; ?></h2>
                     <div class="clearfix"></div>
@@ -15,8 +15,7 @@
                   </div>
                   <div class="x_content">
                     <br />
-                    <form id="demo-form2" data-parsley-validate class="form-horizontal form-label-left">
-                      <?php echo form_open('item/add_item'); ?>
+                    <?php echo form_open('item/add_item', 'id="demo-form2" data-parsley-validate class="form-horizontal form-label-left"'); ?>
                       <div class="form-group">
                         <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">Nama Barang
                         </label>
@@ -29,6 +28,7 @@
                         </label>
                         <div class="col-md-6 col-sm-6 col-xs-12">
                           <input type="file" class="form-control col-md-7 col-xs-12">
+                          <p class="help-block" style="color:#666; font-size:12px;">Keterangan: tipe file gif|jpg|jpeg|png, maks. 2,34 MB, dimensi maks. 2024Ã—2024 px.</p>
                         </div>
                       </div>
                       <div class="form-group">
@@ -69,6 +69,5 @@
                         </div>
                       </div>
                       <?php echo form_close(); ?>
-                    </form>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 <!-- Title Page -->
-<section class="bg-title-page p-t-50 p-b-40 flex-col-c-m" style="background-image: url(<?php echo base_url(); ?>asset/images/heading-pages-02.jpg);">
+<section class="bg-title-page p-t-50 p-b-40 flex-col-c-m" style="background-image: url(<?php echo base_url(); ?>asset4/76476.jpg);">
 <h2 class="l-text2 t-center">
 	<?php echo $title; ?>
 </h2>

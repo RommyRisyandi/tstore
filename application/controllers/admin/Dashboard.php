@@ -2,14 +2,16 @@
 defined('BASEPATH') OR exit ('No direct access allowed');
 
 
-class Dashboard extends CI_Controller{
+class Dashboard extends MY_Controller{
 
-// load model
+	protected $akses_diizinkan = array('Admin');
+
+	// load model
 	public function __construct()
 	{
 		parent::__construct();
 		// Authentication Halaman
-		$this->simple_login->cek_login();
+		$this->cek_admin();
 	}
 	public function index()
 	{

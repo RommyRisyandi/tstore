@@ -1,0 +1,190 @@
+<style>
+.discount-form-card {
+    /* Lebar pas mengikuti container, tanpa ruang kosong kiri-kanan di layar lebar */
+    max-width: none;
+    margin: 0 0 30px 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #eaeaea;
+    overflow: hidden;
+}
+.discount-form-header {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    color: #fff;
+    padding: 24px;
+}
+.discount-form-header h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.discount-form-header p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.discount-form-body {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+.discount-form-body .form-group {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+.discount-form-body label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #374151;
+    margin-bottom: 6px;
+}
+.discount-form-body .form-control {
+    width: 100%;
+    /* Lepas tinggi tetap Bootstrap agar teks dropdown tidak terdesak/tertutup tepi bawah */
+    height: auto;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fafafa;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+.discount-form-body select.form-control {
+    min-height: 44px;
+    padding-right: 36px;
+}
+.discount-form-body .form-control:focus {
+    outline: none;
+    border-color: #28a745;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40,167,69,0.15);
+}
+.discount-form-body small.text-muted {
+    font-size: 0.78rem;
+    color: #6b7280;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+.discount-form-actions {
+    padding: 20px 28px 28px 28px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-start;
+    border-top: 1px solid #f1f5f9;
+}
+.discount-form-actions .btn {
+    padding: 11px 24px;
+    font-weight: 600;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    cursor: pointer;
+}
+.discount-form-actions .btn-primary {
+    background: #28a745;
+    color: #fff;
+}
+.discount-form-actions .btn-primary:hover {
+    background: #1e7e34;
+    transform: translateY(-1px);
+}
+.discount-form-actions .btn-default {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+.discount-form-actions .btn-default:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .discount-form-card {
+        margin: 0 12px 24px 12px;
+    }
+    .discount-form-body {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px;
+    }
+    .discount-form-actions {
+        flex-direction: column;
+        padding: 16px 20px 20px 20px;
+    }
+    .discount-form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<div class="discount-form-card">
+    <div class="discount-form-header">
+        <h4><i class="fa fa-percent"></i> Tambah Diskon Produk</h4>
+        <p>Buat promosi diskon untuk produk milik toko Anda.</p>
+    </div>
+
+    <?php echo form_open('productdiscount/tambah'); ?>
+
+    <div class="discount-form-body">
+        <div class="form-group">
+            <label>Produk</label>
+            <select name="id_produk" class="form-control" required>
+                <option value="">Pilih Produk</option>
+                <?php foreach($produk_list as $p) { ?>
+                <option value="<?php echo $p->id_produk; ?>"><?php echo html_escape($p->nama_produk); ?> (Rp <?php echo number_format($p->harga,'0',',','.'); ?>)</option>
+                <?php } ?>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Promosi</label>
+            <input type="text" name="nama_promo" class="form-control" placeholder="Contoh: Promo Lebaran" required>
+        </div>
+
+        <div class="form-group">
+            <label>Jenis Diskon</label>
+            <select name="jenis_diskon" class="form-control" required>
+                <option value="persentase">Persentase (%)</option>
+                <option value="nominal">Nominal (Rp)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Nilai Diskon</label>
+            <input type="number" name="nilai_diskon" class="form-control" placeholder="Contoh: 20 atau 15000" required>
+            <small class="text-muted">Untuk persentase, masukkan angka 1-100. Untuk nominal, masukkan jumlah rupiah.</small>
+        </div>
+
+        <div class="form-group">
+            <label>Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Tanggal Berakhir</label>
+            <input type="date" name="tanggal_berakhir" class="form-control" required>
+        </div>
+    </div>
+
+    <div class="discount-form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Simpan Diskon</button>
+        <a href="<?php echo base_url('productdiscount')?>" class="btn btn-default">Batal</a>
+    </div>
+
+    <?php echo form_close(); ?>
+</div>

@@ -1,13 +1,16 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Konfigurasi extends CI_Controller {
+class Konfigurasi extends MY_Controller {
+
+	protected $akses_diizinkan = array('Admin');
 
 	// Logo Model
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('konfigurasi_model');
+		$this->cek_admin();
 	}
 
 	// Konfigurasi Umum
@@ -69,50 +72,26 @@ class Konfigurasi extends CI_Controller {
 			// Check jika gambar diganti
 			if(!empty($_FILES['logo']['name'])) {
 
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('logo')){
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('logo', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title' 			=> 'Konfigurasi Logo Website',
 					   'konfigurasi' 	=> $konfigurasi,
-					   'error'			=> $this->upload->display_errors(),
+					   'error'			=> $upload['error'],
 					   'isi'  			=> 'admin/konfigurasi/logo'
 					  );
 		$this->load->view('admin/layout/wrapper', $data, FALSE);
 	// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 
 		$data = array('id_konfigurasi'	=> $konfigurasi->id_konfigurasi,
 					  'namaweb'			=> $i->post('namaweb'),
 					  // Disimpan nama file gambar
-					  'logo' 			=> $upload_gambar['upload_data']['file_name']
+					  'logo' 			=> $file_name
 		
-  					  );
+   					  );
 
 		$this->konfigurasi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diupdate');
@@ -126,7 +105,7 @@ class Konfigurasi extends CI_Controller {
 					  // Disimpan nama file gambar
 					  //'logo' 			=> $upload_gambar['upload_data']['file_name']
 		
-  					  );
+   					  );
 
 		$this->konfigurasi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diupdate');
@@ -156,50 +135,26 @@ class Konfigurasi extends CI_Controller {
 			// Check jika gambar diganti
 			if(!empty($_FILES['icon']['name'])) {
 
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('icon')){
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('icon', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title' 			=> 'Konfigurasi Icon Website',
 					   'konfigurasi' 	=> $konfigurasi,
-					   'error'			=> $this->upload->display_errors(),
+					   'error'			=> $upload['error'],
 					   'isi'  			=> 'admin/konfigurasi/icon'
 					  );
 		$this->load->view('admin/layout/wrapper', $data, FALSE);
 	// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 
 		$data = array('id_konfigurasi'	=> $konfigurasi->id_konfigurasi,
 					  'namaweb'			=> $i->post('namaweb'),
 					  // Disimpan nama file gambar
-					  'icon' 			=> $upload_gambar['upload_data']['file_name']
+					  'icon' 			=> $file_name
 		
-  					  );
+   					  );
 
 		$this->konfigurasi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diupdate');
@@ -213,7 +168,7 @@ class Konfigurasi extends CI_Controller {
 					  // Disimpan nama file gambar
 					  //'logo' 			=> $upload_gambar['upload_data']['file_name']
 		
-  					  );
+   					  );
 
 		$this->konfigurasi_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diupdate');

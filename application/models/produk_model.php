@@ -150,6 +150,31 @@ public function __construct()
 		$query = $this->db->get();
 		return $query->row();
 	}
+
+	// Produk by user (untuk admin toko)
+	public function by_user($id_user)
+	{
+		$this->db->select('produk.*, kategori.nama_kategori, kategori.slug_kategori');
+		$this->db->from('produk');
+		$this->db->join('kategori', 'kategori.id_kategori = produk.id_kategori', 'left');
+		$this->db->where('produk.id_user', $id_user);
+		$this->db->order_by('produk.id_produk', 'desc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	// Produk by toko (untuk admin toko / marketplace)
+	public function by_toko($id_toko)
+	{
+		$this->db->select('produk.*, kategori.nama_kategori, kategori.slug_kategori, toko.nama_toko, toko.slug_toko');
+		$this->db->from('produk');
+		$this->db->join('kategori', 'kategori.id_kategori = produk.id_kategori', 'left');
+		$this->db->join('toko', 'toko.id_toko = produk.id_toko', 'left');
+		$this->db->where('produk.id_toko', $id_toko);
+		$this->db->order_by('produk.id_produk', 'desc');
+		$query = $this->db->get();
+		return $query->result();
+	}
 	// Detail Gambar
 	public function detail_gambar($id_gambar)
 	{

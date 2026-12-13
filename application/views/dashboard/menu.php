@@ -10,7 +10,7 @@
 		</li>
 
 		<li class="p-t-4">
-			<a href="<?php echo base_url('dashboard/keranjang'); ?>" class="s-text13 active1">
+			<a href="<?php echo base_url('belanja'); ?>" class="s-text13 active1">
 				<i class="fa fa-shopping-cart"></i> Keranjang Belanja
 			</a>
 		</li>
@@ -24,6 +24,24 @@
 		<li class="p-t-4">
 			<a href="<?php echo base_url('dashboard/profil'); ?>" class="s-text13 active1">
 				<i class="fa fa-user"></i> Profil Saya
+			</a>
+		</li>
+
+		<li class="p-t-4">
+			<a href="<?php echo base_url('productdiscount'); ?>" class="s-text13 active1">
+				<i class="fa fa-percent"></i> Diskon Produk Toko
+			</a>
+		</li>
+
+		<li class="p-t-4">
+			<a href="<?php echo base_url('voucher'); ?>" class="s-text13 active1">
+				<i class="fa fa-tag"></i> Voucher Toko
+			</a>
+		</li>
+
+		<li class="p-t-4">
+			<a href="<?php echo base_url('shippingpromotion'); ?>" class="s-text13 active1">
+				<i class="fa fa-truck"></i> Promosi Gratis Ongkir
 			</a>
 		</li>
 

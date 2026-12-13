@@ -9,7 +9,7 @@
 if($this->session->flashdata('sukses')) {
 	echo '<p class="alert alert-success">';
 	echo $this->session->flashdata('sukses');
-	echo '</div>';
+	echo '</p>';
  }
  ?>
 <table class="table table-bordered" id="example1">
@@ -33,7 +33,13 @@ if($this->session->flashdata('sukses')) {
 			
 			<td>
 				<a href="<?php echo base_url('admin/rekening/edit/'.$rekening->id_rekening) ?>" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i> Ubah</a>
-				<a href="<?php echo base_url('admin/rekening/delete/'.$rekening->id_rekening) ?>" class="btn btn-danger btn-xs" onclick="return confirm('Apakah anda yakin ingin menghapus Kategori ini?')"><i class="fa fa-trash-o"></i> Hapus</a>
+				<button type="button" class="btn btn-danger btn-xs" data-toggle="modal" data-target="#delete-rekening-<?php echo $rekening->id_rekening; ?>"><i class="fas fa-trash"></i> Hapus</button>
+<div class="modal fade" id="delete-rekening-<?php echo $rekening->id_rekening; ?>" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
+<div class="modal-header"><h4 class="modal-title"><i class="fas fa-trash"></i> Hapus Rekening</h4><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+<div class="modal-body"><div class="callout callout-warning"><i class="fas fa-triangle-exclamation"></i> Yakin hapus rekening ini?</div></div>
+<div class="modal-footer"><button type="button" class="btn btn-success" data-dismiss="modal"><i class="fa fa-times"></i> Tidak</button><a href="<?php echo base_url('admin/rekening/delete/'.$rekening->id_rekening) ?>" class="btn btn-danger"><i class="fas fa-trash"></i> Ya, Hapus</a></div>
+</div></div></div>
 			</td>
 		</tr>
 		<?php } ?>

@@ -1,7 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Produk extends CI_Controller {
+class Produk extends MY_Controller {
+
+	protected $akses_diizinkan = array('Admin');
 
 	//load model
 	public function __construct()
@@ -10,7 +12,7 @@ class Produk extends CI_Controller {
 		$this->load->model('produk_model');
 		$this->load->model('kategori_model');
 	// Authentication Halaman
-		$this->simple_login->cek_login();
+		$this->cek_admin();
 	}
 
 	//Data produk
@@ -38,55 +40,26 @@ class Produk extends CI_Controller {
 					array('required' => '%s harus diisi'));
 
 		
-		
 		if($valid->run()) {
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('gambar')){
-				
-				
-				
-			
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('gambar', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title' 		=> 'Tambah Gambar Produk : '.$produk->nama_produk,
 					   'produk'		=> $produk,
 					   'gambar' 	=> $gambar,
-					   'error'		=> $this->upload->display_errors(),
+					   'error'		=> $upload['error'],
 					   'isi'  		=> 'admin/produk/gambar'
 					  );
 		$this->load->view('admin/layout/wrapper', $data, FALSE);
 	// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 
 		$data = array('id_produk'		=> $id_produk,
 					  'judul_gambar'	=> $i->post('judul_gambar'),  
 					  // Disimpan nama file gambar
-					  'gambar' 			=> $upload_gambar['upload_data']['file_name']
+					  'gambar' 			=> $file_name
 					  );
 
 		$this->produk_model->tambah_gambar($data);
@@ -119,45 +92,17 @@ class Produk extends CI_Controller {
 						  'is_unique' => '%s sudah ada. Buat Kode Produk Baru'));
 		
 		if($valid->run()) {
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('gambar')){
-				
-				
-				
-			
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('gambar', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title' 		=> 'Tambah Produk',
 					   'kategori' 	=> $kategori,
-					   'error'		=> $this->upload->display_errors(),
+					   'error'		=> $upload['error'],
 					   'isi'  		=> 'admin/produk/tambah'
 					  );
 		$this->load->view('admin/layout/wrapper', $data, FALSE);
 	// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 		// Slug Produk
@@ -170,14 +115,14 @@ class Produk extends CI_Controller {
 					  'slug_produk' 	=> $slug_produk,
 					  'keterangan'		=> $i->post('keterangan'),
 					  'keywords' 		=> $i->post('keywords'),
-					  'harga' 			=> $i->post('harga'),
-					  'stok' 			=> $i->post('stok'),
+					  'harga' 			=> $this->normalize_number_input($i->post('harga')),
+					  'stok' 			=> $this->normalize_number_input($i->post('stok')),
 					  // Disimpan nama file gambar
-					  'gambar' 			=> $upload_gambar['upload_data']['file_name'],
+					  'gambar' 			=> $file_name,
 					  'berat' 			=> $i->post('berat'),
-  					  'ukuran' 			=> $i->post('ukuran'),
-  					  'status_produk' 	=> $i->post('status_produk'),
-  					  'tanggal_post' 	=> date('Y-m-d H:i:s'));
+   					  'ukuran' 			=> $i->post('ukuran'),
+   					  'status_produk' 	=> $i->post('status_produk'),
+   					  'tanggal_post' 	=> date('Y-m-d H:i:s'));
 
 		$this->produk_model->tambah($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil ditambah');
@@ -212,42 +157,18 @@ class Produk extends CI_Controller {
 			// Check jika gambar diganti
 			if(!empty($_FILES['gambar']['name'])) {
 
-			$config['upload_path'] 		= './assets/upload/images/';
-			$config['allowed_types'] 	= 'gif|jpg|png';
-			$config['max_size']  		= '2400';// dalam KB
-			$config['max_width']  		= '2024';
-			$config['max_height']  		= '2024';
-			
-			$this->load->library('upload', $config);
-			
-			if(!$this->upload->do_upload('gambar')){
-			// End Validasi
-
+			$upload = do_upload_with_thumbnail('gambar', './assets/upload/images/', './assets/upload/images/thumbs/');
+			if(isset($upload['error'])){
 		$data = array( 'title' 		=> 'Edit Produk : '.$produk->nama_produk,
 					   'kategori' 	=> $kategori,
 					   'produk'		=> $produk,
-					   'error'		=> $this->upload->display_errors(),
+					   'error'		=> $upload['error'],
 					   'isi'  		=> 'admin/produk/edit'
 					  );
 		$this->load->view('admin/layout/wrapper', $data, FALSE);
 	// Masuk database
 	}else{
-		$upload_gambar = array('upload_data' => $this->upload->data());
-	// Create Thumbnail Gambar
-		$config['image_library'] = 'gd2';
-		$config['source_image'] = './assets/upload/images/'.$upload_gambar['upload_data']['file_name'];
-		// Lokasi Folder Thumbnail
-		$config['new_image'] = './assets/upload/images/thumbs/'; 
-		$config['create_thumb'] = TRUE;
-		$config['maintain_ratio'] = TRUE;
-		$config['width'] = 250; //pixel
-		$config['height'] = 250; //pixel
-		$config['thumb_marker'] ='';
-
-		$this->load->library('image_lib', $config);
-
-		$this->image_lib->resize();
-	// End Create Thumbnail
+		$file_name = $upload['file_name'];
 
 		$i = $this->input;
 		// Slug Produk
@@ -261,14 +182,14 @@ class Produk extends CI_Controller {
 					  'slug_produk' 	=> $slug_produk,
 					  'keterangan'		=> $i->post('keterangan'),
 					  'keywords' 		=> $i->post('keywords'),
-					  'harga' 			=> $i->post('harga'),
-					  'stok' 			=> $i->post('stok'),
+					  'harga' 			=> $this->normalize_number_input($i->post('harga')),
+					  'stok' 			=> $this->normalize_number_input($i->post('stok')),
 					  // Disimpan nama file gambar
-					  'gambar' 			=> $upload_gambar['upload_data']['file_name'],
+					  'gambar' 			=> $file_name,
 					  'berat' 			=> $i->post('berat'),
-  					  'ukuran' 			=> $i->post('ukuran'),
-  					  'status_produk' 	=> $i->post('status_produk')
-  					  );
+   					  'ukuran' 			=> $i->post('ukuran'),
+   					  'status_produk' 	=> $i->post('status_produk')
+   					  );
 
 		$this->produk_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diedit');
@@ -287,14 +208,14 @@ class Produk extends CI_Controller {
 					  'slug_produk' 	=> $slug_produk,
 					  'keterangan'		=> $i->post('keterangan'),
 					  'keywords' 		=> $i->post('keywords'),
-					  'harga' 			=> $i->post('harga'),
-					  'stok' 			=> $i->post('stok'),
+					  'harga' 			=> $this->normalize_number_input($i->post('harga')),
+					  'stok' 			=> $this->normalize_number_input($i->post('stok')),
 					  // Disimpan nama file gambar (gambar tidak diganti)
 					  //'gambar' 			=> $upload_gambar['upload_data']['file_name'],
 					  'berat' 			=> $i->post('berat'),
-  					  'ukuran' 			=> $i->post('ukuran'),
-  					  'status_produk' 	=> $i->post('status_produk')
-  					  );
+   					  'ukuran' 			=> $i->post('ukuran'),
+   					  'status_produk' 	=> $i->post('status_produk')
+   					  );
 
 		$this->produk_model->edit($data);
 		$this->session->set_flashdata('sukses', 'Data berhasil diedit');
@@ -313,13 +234,29 @@ class Produk extends CI_Controller {
 
 	public function delete($id_produk)
 	{
-		// Proses hapus gambar
+		// Proses hapus gambar utama
 		$produk = $this->produk_model->detail($id_produk);
-		unlink('./assets/upload/images/'.$produk->gambar);
-		unlink('./assets/upload/images/thumbs/'.$produk->gambar);
+		if(file_exists('./assets/upload/images/'.$produk->gambar)) {
+			unlink('./assets/upload/images/'.$produk->gambar);
+		}
+		if(file_exists('./assets/upload/images/thumbs/'.$produk->gambar)) {
+			unlink('./assets/upload/images/thumbs/'.$produk->gambar);
+		}
+		// Hapus gamban tambahan produk dan berkasnya
+		$gambar_list = $this->produk_model->gambar($id_produk);
+		foreach($gambar_list as $g) {
+			if(file_exists('./assets/upload/images/'.$g->gambar)) {
+				unlink('./assets/upload/images/'.$g->gambar);
+			}
+			if(file_exists('./assets/upload/images/thumbs/'.$g->gambar)) {
+				unlink('./assets/upload/images/thumbs/'.$g->gambar);
+			}
+			$this->produk_model->delete_gambar(array('id_gambar' => $g->id_gambar));
+		}
+		// Ulasan dan wishlist ikut terhapus otomatis via ON DELETE CASCADE
 		$data = array('id_produk' => $id_produk);
 		$this->produk_model->delete($data);
-		$this->session->set_flashdata('sukses', 'Data berhasil dihapus');
+		$this->session->set_flashdata('sukses', 'Data berhasil dihapus beserta ulasan dan wishlist terkait');
 		redirect(base_url('admin/produk'),'refresh');
 	}
 	// Delete Gambar Produk
@@ -327,8 +264,12 @@ class Produk extends CI_Controller {
 	{
 		// Proses hapus gambar
 		$gambar = $this->produk_model->detail_gambar($id_gambar);
-		unlink('./assets/upload/images/'.$gambar->gambar);
-		unlink('./assets/upload/images/thumbs/'.$gambar->gambar);
+		if(file_exists('./assets/upload/images/'.$gambar->gambar)) {
+			unlink('./assets/upload/images/'.$gambar->gambar);
+		}
+		if(file_exists('./assets/upload/images/thumbs/'.$gambar->gambar)) {
+			unlink('./assets/upload/images/thumbs/'.$gambar->gambar);
+		}
 		$data = array('id_gambar' => $id_gambar);
 		$this->produk_model->delete_gambar($data);
 		$this->session->set_flashdata('sukses', 'Data  Gambar berhasil dihapus');
